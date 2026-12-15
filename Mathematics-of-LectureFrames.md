@@ -265,7 +265,7 @@ t_i = i \cdot \Delta t, \qquad i = 0, 1, 2, \dots \quad \text{while } t_i \lt T
 n_i = \mathrm{round}(t_i \cdot f), \qquad \text{stop if } n_i \ge F
 ```
 
-**How many samples?** The loop keeps $t_i$ while $i\,\Delta t \lt T$, i.e. $i \lt T/\Delta t$. The number of non-negative integers below $T/\Delta t$ is
+**How many samples?** The loop keeps $t_i$ while $i \cdot \Delta t \lt T$, i.e. $i \lt T/\Delta t$. The number of non-negative integers below $T/\Delta t$ is
 
 ```math
 N = \left\lceil \frac{T}{\Delta t} \right\rceil
@@ -697,7 +697,7 @@ If the boundaries fall before samples $b_1 \lt b_2 \lt \dots \lt b_{M-1}$, the s
 S_1 = \{t_0, \dots, t_{b_1 - 1}\},\ \ S_2 = \{t_{b_1}, \dots, t_{b_2 - 1}\},\ \ \dots,\ \ S_M = \{t_{b_{M-1}}, \dots, t_{N-1}\}
 ```
 
-The number of segments is one more than the number of threshold crossings: $M = 1 + \lvert \{ i : \Delta(t_i) \gt \tau_c \} \rvert$.
+The number of segments is one more than the number of threshold crossings: $M = 1 + \lvert \lbrace i : \Delta(t_i) \gt \tau_c \rbrace \rvert$.
 
 **Proof it is in the code.** [`selector.py` L199–L265](https://github.com/ThePlator/LectureFrames/blob/4104eb3/lectureframes/selector.py#L199-L265):
 
@@ -717,7 +717,7 @@ segments.append(current_segment)         # close S_M
 
 **Property used later.** The frame where a boundary is placed is the **first** frame of the new segment. It is often caught mid-transition (a cross-fade), so it is often blurry. §9 accounts for this.
 
-**Worked example.** $\Delta$ values for 8 samples: `–, 0.02, 0.03, 0.41, 0.04, 0.02, 0.36, 0.05`. With $\tau_c = 0.15$, the crossings are at $i = 3$ and $i = 6$, so $M = 3$ segments: $\{t_0, t_1, t_2\}$, $\{t_3, t_4, t_5\}$, $\{t_6, t_7\}$.
+**Worked example.** $\Delta$ values for 8 samples: `–, 0.02, 0.03, 0.41, 0.04, 0.02, 0.36, 0.05`. With $\tau_c = 0.15$, the crossings are at $i = 3$ and $i = 6$, so $M = 3$ segments: $\lbrace t_0, t_1, t_2 \rbrace$, $\lbrace t_3, t_4, t_5 \rbrace$, $\lbrace t_6, t_7 \rbrace$.
 
 ---
 
@@ -742,7 +742,7 @@ t_k^* = \underset{t \in S_k}{\arg\min}\ \big(\, \lnot\,\mathrm{sharp}(t),\ \ P(t
 
 Read the key left to right ([A7](#a7--argmin-argmax-and-lexicographic-order)):
 
-1. $\lnot\,\mathrm{sharp}(t)$ is `False` (0) for sharp frames and `True` (1) for blurry ones. Minimising it puts **all sharp frames first**.
+1. $\lnot \mathrm{sharp}(t)$ is `False` (0) for sharp frames and `True` (1) for blurry ones. Minimising it puts **all sharp frames first**.
 2. Among those, the **lowest person coverage** wins.
 3. Ties go to the **sharpest** frame, since minimising $-S$ maximises $S$.
 
@@ -797,7 +797,7 @@ The 2D DCT applies it along the columns, then along the rows. Coefficient $X_{0,
 
 1. Convert to greyscale and resize to $32 \times 32$.
 2. 2D DCT → a $32 \times 32$ grid of coefficients $D$.
-3. Keep the **lowest-frequency $8 \times 8$ block**: $D_{uv}$ for $u, v \in \{0, \dots, 7\}$. This is the layout and drops the detail.
+3. Keep the **lowest-frequency $8 \times 8$ block**: $D_{uv}$ for $u, v \in \lbrace 0, \dots, 7 \rbrace$. This is the layout and drops the detail.
 4. Set each bit by comparing with the block's median:
 
 ```math
