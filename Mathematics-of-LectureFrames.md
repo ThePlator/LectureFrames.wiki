@@ -262,7 +262,7 @@ t_i = i \cdot \Delta t, \qquad i = 0, 1, 2, \dots \quad \text{while } t_i \lt T
 ```
 
 ```math
-n_i = \operatorname{round}(t_i \cdot f), \qquad \text{stop if } n_i \ge F
+n_i = \mathrm{round}(t_i \cdot f), \qquad \text{stop if } n_i \ge F
 ```
 
 **How many samples?** The loop keeps $t_i$ while $i\,\Delta t \lt T$, i.e. $i \lt T/\Delta t$. The number of non-negative integers below $T/\Delta t$ is
@@ -277,7 +277,7 @@ N = \left\lceil \frac{T}{\Delta t} \right\rceil
 |---|---|
 | $T = F / f$ | `duration = total_frames / fps` |
 | $t_{i+1} = t_i + \Delta t$ while $t_i \lt T$ | `while curr_time < duration: … curr_time += interval_seconds` |
-| $n_i = \operatorname{round}(t_i f)$ | `frame_number = int(round(ts * fps))` |
+| $n_i = \mathrm{round}(t_i f)$ | `frame_number = int(round(ts * fps))` |
 | stop if $n_i \ge F$ | `if total_frames > 0 and frame_number >= total_frames: break` |
 
 If OpenCV reports a frame rate of 0 or NaN, $f = 30$ is used. The check `fps != fps` is a standard NaN test, because NaN is the only value not equal to itself.
@@ -292,7 +292,7 @@ If OpenCV reports a frame rate of 0 or NaN, $f = 30$ is used. The check `fps != 
 
 **Consequence.** Something on screen for less than $\Delta t$ is not guaranteed a sample. If it starts at a random moment and lasts $w$ seconds, a sample lands inside it with probability $\min(1, w/\Delta t)$, because the sample grid repeats every $\Delta t$ and the event covers a fraction $w/\Delta t$ of each period.
 
-**Timestamps in file names.** $t_i$ is turned into `HH-MM-SS` with integer division and remainders ([`extractor.py` L44–L57](https://github.com/ThePlator/LectureFrames/blob/4104eb3/lectureframes/extractor.py#L44-L57)), with $s = \operatorname{round}(t)$:
+**Timestamps in file names.** $t_i$ is turned into `HH-MM-SS` with integer division and remainders ([`extractor.py` L44–L57](https://github.com/ThePlator/LectureFrames/blob/4104eb3/lectureframes/extractor.py#L44-L57)), with $s = \mathrm{round}(t)$:
 
 ```math
 h = \left\lfloor \frac{s}{3600} \right\rfloor, \quad
@@ -489,7 +489,7 @@ The Laplacian amplifies high frequencies (fine detail), and blur removes exactly
 |---|---|
 | $I_g$ from BGR | `gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)` |
 | $L = K * I_g$ with the 5-point kernel | `laplacian = cv2.Laplacian(gray, cv2.CV_64F)` |
-| $S = \operatorname{Var}(L)$ | `return float(laplacian.var())` |
+| $S = \mathrm{Var}(L)$ | `return float(laplacian.var())` |
 | $S \ge \tau_b$ | `is_sharp=blur_score >= blur_threshold` ([`selector.py` L106](https://github.com/ThePlator/LectureFrames/blob/4104eb3/lectureframes/selector.py#L106)) |
 
 `cv2.Laplacian` with its default aperture (`ksize=1`) uses exactly kernel $K$. We checked this by applying it to a single bright pixel of value 10, which returns `[[0, 10, 0], [10, -40, 10], [0, 10, 0]]`, which is $10 \cdot K$. The output type `CV_64F` (64-bit float) matters, because the result can be negative and would be clipped to 0 in an 8-bit image.
@@ -659,7 +659,7 @@ C_1 = (0.01 \times 255)^2 = 6.5025, \qquad C_2 = (0.03 \times 255)^2 = 58.5225
 **Range.** The brightness and contrast factors are at most 1 because $2xy \le x^2 + y^2$ (AM–GM), and the structure factor is at most 1 because $\lvert\sigma_{ab}\rvert \le \sigma_a\sigma_b$ (Cauchy–Schwarz). SSIM equals 1 only when the windows are identical. The score LectureFrames uses is the dissimilarity:
 
 ```math
-\Delta_{\text{ssim}} = \operatorname{clip}_{[0,\,1]}\!\Big( 1 - \frac{1}{320 \cdot 180}\sum_{u,v} \mathrm{SSIM}(u, v) \Big)
+\Delta_{\text{ssim}} = \mathrm{clip}_{[0,\,1]}\!\Big( 1 - \frac{1}{320 \cdot 180}\sum_{u,v} \mathrm{SSIM}(u, v) \Big)
 ```
 
 The clip is needed because SSIM can be slightly negative for anti-correlated windows.
@@ -675,7 +675,7 @@ The clip is needed because SSIM can be slightly negative for anti-correlated win
 | $\sigma_a^2 = G * a^2 - \mu_a^2$ | `sigma1_sq = cv2.GaussianBlur(g1 * g1, (11, 11), 1.5) - mu1_sq` |
 | $\sigma_{ab} = G * (ab) - \mu_a\mu_b$ | `sigma12 = cv2.GaussianBlur(g1 * g2, (11, 11), 1.5) - mu1_mu2` |
 | SSIM map | `ssim_map = ((2 * mu1_mu2 + c1) * (2 * sigma12 + c2)) / ((mu1_sq + mu2_sq + c1) * (sigma1_sq + sigma2_sq + c2))` |
-| $\operatorname{clip}(1 - \text{mean})$ | `max(0.0, min(1.0, 1.0 - ssim_val))` |
+| $\mathrm{clip}(1 - \text{mean})$ | `max(0.0, min(1.0, 1.0 - ssim_val))` |
 
 **Why SSIM can be better.** If the lights dim evenly, every pixel drops by the same amount. MAD sees a large difference, but SSIM's structure term $s$ is unchanged and $l$ changes only a little, so SSIM correctly reports "same slide".
 
@@ -801,7 +801,7 @@ The 2D DCT applies it along the columns, then along the rows. Coefficient $X_{0,
 4. Set each bit by comparing with the block's median:
 
 ```math
-h_{uv} = \big[\, D_{uv} \gt \operatorname{median}\{ D_{u'v'} : 0 \le u', v' \le 7 \} \,\big], \qquad h \in \{0, 1\}^{64}
+h_{uv} = \big[\, D_{uv} \gt \mathrm{median}\{ D_{u'v'} : 0 \le u', v' \le 7 \} \,\big], \qquad h \in \{0, 1\}^{64}
 ```
 
 Comparing with the median gives roughly half 1s and half 0s, so the hash ignores overall brightness and contrast, and any constant scale factor in the DCT cancels.
@@ -890,7 +890,7 @@ For notes-right: $533.28 - 34 - 22k \gt 70 \iff k \lt 19.51$, so $k = 0, \dots, 
 Each slide links to its moment in the video. The time is rounded to whole seconds, and any existing `t=` parameter is removed first ([`exporter.py` L66–L82](https://github.com/ThePlator/LectureFrames/blob/4104eb3/lectureframes/exporter.py#L66-L82)):
 
 ```math
-t_{\text{link}} = \max\big(0,\ \operatorname{round}(t^*)\big)
+t_{\text{link}} = \max\big(0,\ \mathrm{round}(t^*)\big)
 ```
 
 and the URL gets `t=<t_link>s` appended, using `?` or `&` depending on whether the URL already has a query string.
@@ -955,7 +955,7 @@ These are **proposals**, tracked in [#17](https://github.com/ThePlator/LectureFr
 |---|---|---|
 | [#3](https://github.com/ThePlator/LectureFrames/issues/3) | Measure accuracy | precision, recall, $F_1$ |
 | [#5](https://github.com/ThePlator/LectureFrames/issues/5) | Content-aware occlusion | $O = \lvert M_p \odot M_c \rvert / \lvert M_c \rvert$ |
-| [#6](https://github.com/ThePlator/LectureFrames/issues/6) | Masked, fixed-size sharpness | $S_{bg} = \operatorname{Var}_{M_p = 0}(L)$ |
+| [#6](https://github.com/ThePlator/LectureFrames/issues/6) | Masked, fixed-size sharpness | $S_{bg} = \mathrm{Var}_{M_p = 0}(L)$ |
 | [#7](https://github.com/ThePlator/LectureFrames/issues/7) | Person-masked change detection | weighted MAD $\Delta_{bg}$ |
 | [#8](https://github.com/ThePlator/LectureFrames/issues/8) | Catch slow fades | anchor distance $d(g_t, g_{a_k})$ |
 | [#9](https://github.com/ThePlator/LectureFrames/issues/9) | Composite frame score | $F = D \cdot \tilde S \cdot (1 - O)^2$ |
